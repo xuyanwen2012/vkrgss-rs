@@ -241,7 +241,7 @@ that the host selects at start-up, and the behaviour of XP stays the default.
 
 - File: `gc.c`
 - Patch: `patches/asan-conservative-scan.patch`
-- Patched SHA-256: `74048030ef7c2198d7299ea1deeb9161e1fb44a06504a5f6f5704067bf34192e`
+- Patched SHA-256: `171c2c9b5eb16ef955dbba08dd5992080edb3d64117a70e1ba80fec42a4a6097`
 - Reason: for the sanitized run of the upstream suites (`tests/sanitized.rs` of
   `vkrgss-ruby-sys`). The collector is conservative: `mark_locations_array` reads every word of
   the machine stack and of the saved registers, the red zones that AddressSanitizer puts
@@ -352,7 +352,7 @@ that the host selects at start-up, and the behaviour of XP stays the default.
 
 - File: `gc.c`
 - Patch: `patches/gc-stress-every-nth.patch`
-- Patched SHA-256: `74048030ef7c2198d7299ea1deeb9161e1fb44a06504a5f6f5704067bf34192e`
+- Patched SHA-256: `171c2c9b5eb16ef955dbba08dd5992080edb3d64117a70e1ba80fec42a4a6097`
 - Reason: applies after patch 18; for the runs under collector stress (change
   `stress-the-collector-and-try-aarch64`). `GC.stress` collects at every allocation, which
   is too slow for whole suites, and a script has to set it. `ruby_vkxp_gc_stress(n)` makes
@@ -606,3 +606,20 @@ that the host selects at start-up, and the behaviour of XP stays the default.
 - Patch: `patches/parser-saved-block-variables-kept-generated.patch`
 - Patched SHA-256: `b2748ad4085d5332997b5d6ce1f6cafd80c55039c6f052f812a6811da92d953a`
 - Reason: follows patch 46. The same lines of the pre-generated parser, changed by hand.
+
+## 48. colon3-name-not-marked
+
+- File: `gc.c`
+- Patch: `patches/colon3-name-not-marked.patch`
+- Patched SHA-256: `171c2c9b5eb16ef955dbba08dd5992080edb3d64117a70e1ba80fec42a4a6097`
+- Reason: applies after patch 27; found by the fuzz target `parse` (nightly runs of
+  2026-11-17, 2026-11-29, 2026-12-17 and 2026-12-19, change
+  `fix-the-nightly-stress-and-fuzz-findings`): UndefinedBehaviorSanitizer at `gc.c:858` in
+  `gc_mark_children`. The collector followed the second field of `NODE_COLON3` (`::A`) as a
+  node, but it is the name. The name of a constant has the tag 5 and passes for a Fixnum,
+  which is not followed. A cut-off multibyte character takes the bytes after it into the
+  name, so under `$KCODE = 'U'` the name of `::O\xea==` ends in `=`, gets the tag 4 of an
+  attribute assignment, and was read as an address: the process ends in any build. The
+  node is now marked without its name, as the tree of Ruby 1.9.2 already does. Input:
+  `crates/vkrgss-ruby-sys/fuzz/fixed/parse/constant-name-ends-in-equals.rb`; the inputs the
+  nightly runs saved pass on their own where the node came from an earlier input.
