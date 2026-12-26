@@ -1144,7 +1144,8 @@ r_symlink(struct load_arg *arg)
     ID id;
     long num = r_long(arg);
 
-    if (st_lookup(arg->symbols, num, &id)) {
+    /* vkrgss: 0 is the place of a symbol whose encoding is still being read */
+    if (st_lookup(arg->symbols, num, &id) && id) {
 	return id;
     }
     rb_raise(rb_eArgError, "bad symbol");

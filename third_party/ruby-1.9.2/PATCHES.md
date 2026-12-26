@@ -569,7 +569,7 @@ the interpreter behave as vkrgss embeds it. None changes what a script computes.
 
 - File: `marshal.c`
 - Patch: `patches/marshal-userdef-gc-guard.patch`
-- Patched SHA-256: `20c85c913e1f94be2ebad4b7616ebce9ccdc2ea3cd3ea7856efe1e188204dda6`
+- Patched SHA-256: `e656279652641ce8eda657fa3c27c19d21813372767fdec9250e63161721dc53`
 - Reason: "can't dump anonymous ID 0" under `GC.stress` on aarch64 (change
   `guard-values-held-by-inner-pointers`; `test_marshal_nsec` and `test_marshal_ivar` of
   `test/ruby/test_time.rb`, two tests of `test/ruby/test_marshal.rb`, GCC 13 at `-O2`). In
@@ -667,3 +667,17 @@ the interpreter behave as vkrgss embeds it. None changes what a script computes.
   bionic has no `crypt(3)` and no libcrypt (change `build-the-interpreters-for-android`).
   Under `__ANDROID__`, `String#crypt` raises `NotImplementedError` with a message that
   names Android, after the check of the salt; elsewhere nothing changes.
+
+## 50. marshal-link-to-unread-symbol
+
+- File: `marshal.c`
+- Patch: `patches/marshal-link-to-unread-symbol.patch`
+- Patched SHA-256: `e656279652641ce8eda657fa3c27c19d21813372767fdec9250e63161721dc53`
+- Reason: applies after patch 42; found by the fuzz target `marshal192` (nightly run of
+  2026-12-10, change `fix-the-nightly-stress-and-fuzz-findings`): a null pointer read in
+  `rb_path_to_class`. `r_symreal` enters a symbol with an encoding into the table as 0
+  before it reads the encoding, and the value of the encoding can hold a link to that
+  entry. `r_symlink` returned the 0, whose name is a null pointer, and the process ended.
+  It now raises the `ArgumentError` "bad symbol", as for a link to no entry. No dump that
+  `Marshal.dump` writes has such a link. Ruby 1.8.7 enters a symbol only once it is read.
+  Input: `crates/vkrgss-ruby192-sys/fuzz/fixed/marshal/symbol-link-to-itself.bin`.
