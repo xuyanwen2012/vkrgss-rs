@@ -28,6 +28,15 @@ frame is identical byte for byte, and Linux, macOS and Android phones give the s
 and saves. Versions 0.1.0 to 0.3.0 were released under the name vkxp (see
 [what changed](docs/running.md#coming-from-vkxp-030)).
 
+<p align="center">
+  <img src="docs/images/legendary-warband-title.png" width="49%" alt="The title screen of Legendary Warband running in vkrgss">
+  <img src="docs/images/legendary-warband-battle.png" width="49%" alt="The start of a battle of Legendary Warband running in vkrgss">
+</p>
+
+[Legendary Warband](https://github.com/xuyanwen2012/XP-MBBS-7.0), an RPG Maker XP game of
+army battles, in vkrgss. Its battle system also exists
+[for RPG Maker MV](https://github.com/xuyanwen2012/RMMV-Battle-System-JS).
+
 ## Platforms
 
 | Platform | State | How to get it |
@@ -39,6 +48,68 @@ and saves. Versions 0.1.0 to 0.3.0 were released under the name vkxp (see
 
 This page describes `main`; what came after the latest release is "Unreleased" in [CHANGELOG.md](CHANGELOG.md).
 The milestones and their evidence are in [docs/decisions.md](docs/decisions.md#milestones).
+
+## Classic RPG Maker
+
+XP (RGSS1) since version 0.1.0, VX (RGSS2) since 0.2.0, VX Ace (RGSS3) since 0.3.0, told
+apart by `Game.ini`. Integer or filtered scaling, borderless fullscreen, encrypted archives,
+Ogg, WAV, MP3 and SoundFont MIDI, gamepads and remappable keys, fast-forward, recording and
+replay; on Android a library of imported games and on-screen buttons. Known gaps
+([all of them](docs/compatibility.md)): text glyphs are not rasterised as GDI does, so their
+pixels differ while layout and widths are exact; WMA needs `ffmpeg`; no Windows.
+
+## Quick start
+
+A game expects the `RPG` module of the original runtime, Enterbrain's Ruby source, not
+distributed here. `cargo xtask extract-rpg`, in a checkout of this repository, copies it from
+an RGSS DLL of your own ([VX and VX Ace](docs/running.md#the-built-in-scripts) differ):
+
+```sh
+mkdir -p ~/.local/share/vkrgss
+cargo xtask extract-rpg <RGSS DLL> ~/.local/share/vkrgss/rpg_builtin.rb
+```
+
+**Linux, from a release** (glibc 2.39 or newer, a Vulkan 1.3 driver, ALSA, libudev), where
+`<target>` is `x86_64-unknown-linux-gnu`, or `aarch64-unknown-linux-gnu` on 64-bit ARM (from
+0.4.0 on):
+
+```sh
+sha256sum -c vkrgss-<version>-<target>.tar.gz.sha256
+tar -xzf vkrgss-<version>-<target>.tar.gz
+vkrgss-<version>-<target>/vkrgss <game directory> --rtp Standard=<RTP directory>
+```
+
+**Linux, from source** (x86_64 or aarch64): a C compiler, `glslc`, `spirv-val`, the
+development files of libcrypt, ALSA and libudev, and a Vulkan 1.3 device
+([docs/building.md](docs/building.md)). The Vulkan loader loads every installed driver unless
+restricted; to leave other GPUs alone, add for example `VK_LOADER_DRIVERS_SELECT='*radeon*'`
+and `--device RADV`.
+
+```sh
+cargo build --release -p vkrgss -p vkrgss-guest-rgss12 -p vkrgss-guest-rgss3
+target/release/vkrgss <game directory> --rtp Standard=<RTP directory>
+```
+
+**macOS**: with Apple's command line tools and Homebrew's `vulkan-loader`, `molten-vk`,
+`shaderc`, `spirv-tools` and `cmake` ([docs/building.md](docs/building.md#macos)),
+`cargo xtask app` builds `target/app/vkrgss.app`, which asks for a game folder when opened.
+It is signed ad hoc and not notarized; a downloaded copy opens only after
+`xattr -dr com.apple.quarantine vkrgss.app` ([docs/running.md](docs/running.md#macos)).
+
+**Android**: `cargo xtask apk` builds a debug APK with the NDK and the SDK
+([docs/building.md](docs/building.md#the-app)). From 0.4.0 on, the release carries
+a signed APK that [Obtainium](https://github.com/ImranR98/Obtainium) installs and updates
+([docs/running.md](docs/running.md#installing-with-obtainium)). The app is named "RGSS
+Player" on the phone. In the app, "Import" takes the
+zip of a game; "Import RTP" and "Import built-in scripts" take the other files.
+
+**A Ruby script, no game** (from source): `vkrgss --script sort.rb 5 3 1` runs a file with
+Ruby 1.9.2, and with Ruby 1.8.7 after `--runtime rgss1`; on Linux it is confined as a game is
+([docs/running.md](docs/running.md#running-a-ruby-script)).
+
+Arrow keys move, Space or Enter confirms, Escape cancels, Tab held fast-forwards, F12 resets,
+Alt+Enter or F11 toggles fullscreen, F3 and F4 save and load a state; the other keys and
+every option are in [docs/running.md](docs/running.md).
 
 ## What is new here
 
@@ -104,76 +175,6 @@ which the originals of XP and VX report. libFuzzer targets for `Marshal.load`, t
 and the regex engine of both interpreters run under AddressSanitizer and
 UndefinedBehaviorSanitizer; later security fixes of the three are reviewed in
 [docs/vendored-security.md](docs/vendored-security.md).
-
-<p align="center">
-  <img src="docs/images/legendary-warband-title.png" width="49%" alt="The title screen of Legendary Warband running in vkrgss">
-  <img src="docs/images/legendary-warband-battle.png" width="49%" alt="The start of a battle of Legendary Warband running in vkrgss">
-</p>
-
-Frames of [Legendary Warband](https://github.com/xuyanwen2012/XP-MBBS-7.0), an RPG Maker XP
-game, rendered headless.
-
-## Classic RPG Maker
-
-XP (RGSS1) since version 0.1.0, VX (RGSS2) since 0.2.0, VX Ace (RGSS3) since 0.3.0, told
-apart by `Game.ini`. Integer or filtered scaling, borderless fullscreen, encrypted archives,
-Ogg, WAV, MP3 and SoundFont MIDI, gamepads and remappable keys, fast-forward, recording and
-replay; on Android a library of imported games and on-screen buttons. Known gaps
-([all of them](docs/compatibility.md)): text glyphs are not rasterised as GDI does, so their
-pixels differ while layout and widths are exact; WMA needs `ffmpeg`; no Windows.
-
-## Quick start
-
-A game expects the `RPG` module of the original runtime, Enterbrain's Ruby source, not
-distributed here. `cargo xtask extract-rpg`, in a checkout of this repository, copies it from
-an RGSS DLL of your own ([VX and VX Ace](docs/running.md#the-built-in-scripts) differ):
-
-```sh
-mkdir -p ~/.local/share/vkrgss
-cargo xtask extract-rpg <RGSS DLL> ~/.local/share/vkrgss/rpg_builtin.rb
-```
-
-**Linux, from a release** (glibc 2.39 or newer, a Vulkan 1.3 driver, ALSA, libudev), where
-`<target>` is `x86_64-unknown-linux-gnu`, or `aarch64-unknown-linux-gnu` on 64-bit ARM (from
-0.4.0 on):
-
-```sh
-sha256sum -c vkrgss-<version>-<target>.tar.gz.sha256
-tar -xzf vkrgss-<version>-<target>.tar.gz
-vkrgss-<version>-<target>/vkrgss <game directory> --rtp Standard=<RTP directory>
-```
-
-**Linux, from source** (x86_64 or aarch64): a C compiler, `glslc`, `spirv-val`, the
-development files of libcrypt, ALSA and libudev, and a Vulkan 1.3 device
-([docs/building.md](docs/building.md)). The Vulkan loader loads every installed driver unless
-restricted; to leave other GPUs alone, add for example `VK_LOADER_DRIVERS_SELECT='*radeon*'`
-and `--device RADV`.
-
-```sh
-cargo build --release -p vkrgss -p vkrgss-guest-rgss12 -p vkrgss-guest-rgss3
-target/release/vkrgss <game directory> --rtp Standard=<RTP directory>
-```
-
-**macOS**: with Apple's command line tools and Homebrew's `vulkan-loader`, `molten-vk`,
-`shaderc`, `spirv-tools` and `cmake` ([docs/building.md](docs/building.md#macos)),
-`cargo xtask app` builds `target/app/vkrgss.app`, which asks for a game folder when opened.
-It is signed ad hoc and not notarized; a downloaded copy opens only after
-`xattr -dr com.apple.quarantine vkrgss.app` ([docs/running.md](docs/running.md#macos)).
-
-**Android**: `cargo xtask apk` builds a debug APK with the NDK and the SDK
-([docs/building.md](docs/building.md#the-app)). From 0.4.0 on, the release carries
-a signed APK that [Obtainium](https://github.com/ImranR98/Obtainium) installs and updates
-([docs/running.md](docs/running.md#installing-with-obtainium)). The app is named "RGSS
-Player" on the phone. In the app, "Import" takes the
-zip of a game; "Import RTP" and "Import built-in scripts" take the other files.
-
-**A Ruby script, no game** (from source): `vkrgss --script sort.rb 5 3 1` runs a file with
-Ruby 1.9.2, and with Ruby 1.8.7 after `--runtime rgss1`; on Linux it is confined as a game is
-([docs/running.md](docs/running.md#running-a-ruby-script)).
-
-Arrow keys move, Space or Enter confirms, Escape cancels, Tab held fast-forwards, F12 resets,
-Alt+Enter or F11 toggles fullscreen, F3 and F4 save and load a state; the other keys and
-every option are in [docs/running.md](docs/running.md).
 
 ## How it works
 

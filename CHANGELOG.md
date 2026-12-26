@@ -4,6 +4,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-26
+
+A release for safety and for games that failed or hung. A game's scripts can no longer end
+another process with `Process.kill` or start a command where they are not confined, a guest
+process that stops answering no longer holds the program, and crashes that fuzzing found in
+both interpreters and in the image decoders are fixed. In games: the RGSS classes work from
+script threads in VX Ace, MIDI plays at every pitch, bitmaps of the largest size reach the
+screen, and the window of a game that never ends its scripts can be closed. Input recordings
+made with 0.4.1 are not read.
+
 ### Security
 
 - With the process functions off, the default, `open`, `IO.read`, `IO.foreach`,
