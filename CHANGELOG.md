@@ -36,6 +36,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   ends at the end of the subject instead of past it. Ruby 1.9.2 refuses such a subject
   before its engine runs.
 
+- A script of XP or VX with a cut-off multibyte character in a constant after `::`, as
+  `::O\xea==`, and a file of VX Ace whose `Marshal` data links a symbol to itself from its own
+  encoding no longer end the process with an invalid memory access, as the nightly fuzz runs
+  of 2026-11-17 to 2026-12-19 found. The second raises `ArgumentError`, "bad symbol".
+
 - The program no longer waits on a guest process: it reads and writes it without
   blocking, so a guest that stops in the middle of a message or stops reading is ended five
   seconds after it was asked to quit instead of holding the program. A guest process may
