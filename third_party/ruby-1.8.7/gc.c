@@ -933,7 +933,6 @@ gc_mark_children(ptr, lev)
 	  case NODE_IASGN:
 	  case NODE_CVDECL:
 	  case NODE_CVASGN:
-	  case NODE_COLON3:
 	  case NODE_OPT_N:
 	  case NODE_EVSTR:
 	  case NODE_UNDEF:
@@ -984,6 +983,10 @@ gc_mark_children(ptr, lev)
 	  case NODE_ATTRSET:
 	  case NODE_BLOCK_ARG:
 	  case NODE_POSTEXE:
+	  /* vkrgss: the second field of NODE_COLON3 is the name, which was followed as a
+	     node. The name of a constant looks like a Fixnum and was skipped; one that ends in
+	     `=`, which a cut-off multibyte character can take into it, does not. */
+	  case NODE_COLON3:
 	    break;
 	  case NODE_ALLOCA:
 	    mark_locations_array((VALUE*)obj->as.node.u1.value,

@@ -4,6 +4,9 @@ name: Nightly
 # started by hand. No pull request waits for this workflow, so its failure does not block
 # merging. Each check is a job of its own, so that one that fails does not hide the others.
 # The last job opens an issue when one of them failed.
+#
+# The jobs that install packages remove the runner image's list of Microsoft's package
+# server first: nothing comes from it, and its errors failed two fuzz jobs in 2026-12.
 on:
   schedule:
     - cron: "17 3 * * *"
@@ -44,6 +47,7 @@ jobs:
       # The packages docs/building.md names, and clang with its sanitizer runtimes.
       - name: Install the prerequisites
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             build-essential gcc-13 libcrypt-dev glslc spirv-tools libasound2-dev libudev-dev \
@@ -67,6 +71,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the prerequisites
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             build-essential gcc-13 libcrypt-dev clang libclang-rt-dev
@@ -89,6 +94,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the prerequisites
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             build-essential gcc-13 libcrypt-dev clang libclang-rt-dev
@@ -117,6 +123,7 @@ jobs:
       # clang with its sanitizer runtimes and libFuzzer.
       - name: Install the prerequisites
         run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             build-essential gcc-13 libcrypt-dev clang libclang-rt-dev

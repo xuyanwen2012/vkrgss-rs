@@ -495,7 +495,7 @@ fn every_target_has_its_file_and_well_formed_seeds() {
 /// The inputs with which a target failed before the defect was fixed, reduced, under
 /// `fuzz/fixed/<file>/`; `PATCHES.md` of the vendored tree names the patch of each. Here
 /// they run without the sanitizers, so the test shows that the interpreter survives them
-/// and still computes: four of the defects read through a null pointer and one recursed
+/// and still computes: five of the defects read through a null pointer and one recursed
 /// without end, which end the process in any build, and the others are reported by
 /// `cargo xtask fuzz` again if one comes back. One input needs the collector to run while
 /// it is compiled, which the test below makes sure of.
@@ -519,7 +519,7 @@ fn the_inputs_of_fixed_findings_no_longer_fail() {
     }
     assert!(ran >= 5, "only {ran} inputs of fixed findings were found");
 
-    // What five of the inputs are now.
+    // What six of the inputs are now.
     let result = |file: &str, name: &str| -> Result<String, String> {
         let path = fuzz_dir().join("fixed").join(file).join(name);
         let path = path.to_str().expect("UTF-8 path");
@@ -527,6 +527,9 @@ fn the_inputs_of_fixed_findings_no_longer_fail() {
     };
     let time = result("marshal", "time-month-above-12.bin").expect_err("an error");
     assert!(time.contains("marshaled time format differ"), "{time}");
+    // A link to the symbol whose encoding it is part of names no symbol yet.
+    let link = result("marshal", "symbol-link-to-itself.bin").expect_err("an error");
+    assert!(link.contains("bad symbol"), "{link}");
     let condition = result("parse", "condition-null-value.rb").expect_err("a syntax error");
     assert!(condition.starts_with("SyntaxError: "), "{condition}");
     let range = result("parse", "range-null-operand.rb").expect_err("a syntax error");

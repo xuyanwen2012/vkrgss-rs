@@ -200,8 +200,10 @@ The first runs of the targets of Ruby 1.8.7, `marshal`, `parse` and `regex` (`op
 defects of the first rows of the table above again, and these, which no published fix
 names; the runs of the change `make-the-nightly-checks-pass` found the two after them, the
 nightly run 39110302699 the one after those (change `fix-the-nightly-fuzz-findings`), and the
-nightly run 40296906749 the last (change `fix-the-word-check-past-the-subject`). Each is a
-recorded patch, and its input is a test (`crates/vkrgss-ruby-sys/fuzz/fixed/`).
+nightly run 40296906749 the one after that (change `fix-the-word-check-past-the-subject`), and
+the nightly runs of 2026-11-17 to 2026-12-19 the last (change
+`fix-the-nightly-stress-and-fuzz-findings`). Each is a recorded patch, and its input is a
+test (`crates/vkrgss-ruby-sys/fuzz/fixed/`).
 
 | Tree | Code | Defect | Patch |
 |---|---|---|---|
@@ -217,6 +219,7 @@ recorded patch, and its input is a test (`crates/vkrgss-ruby-sys/fuzz/fixed/`).
 | Ruby | `parse.y`: the lexer at `__END__` | the line of `__END__` is no longer kept from the collector while the lexer points into it, and a syntax error at the end of the script copies it from freed memory if the error collects | 42, 43 |
 | Ruby | `parse.y`: `local_push`, `yycompile` | after a syntax error in the arguments of a `def` in a block, the end of the script restores block variables that the collector may have freed and handed out again, and `yycompile` puts their slots on the free list: a slot is on it twice, or a live object is (`gc.c:456`, the head of the free list inside another object) | 46, 47 |
 | Oniguruma | `regexec.c`: `match_at`, `OP_CCLASS`, `OP_CCLASS_NOT`, `OP_WORD`, `OP_NOT_WORD` | a character cut off by the end of the subject is stepped over to a position past the end, where the word check of a following `\b` or `\B` reads, and where a match can end | 10 |
+| Ruby | `gc.c`: the marking of `NODE_COLON3` | the name in the node of `::Name` was followed as a pointer; a name that ends in `=`, which a cut-off multibyte character takes into it as in `::O\xea==`, ended the process at the next collection (`gc.c:858`); the same defect as patch 28 of the tree of 1.9.2 | 48 |
 
 What is known and not fixed: Oniguruma takes a pattern and a subject to be valid in their
 encoding. Upstream never changed that; it tells the caller to check. The patches above make
@@ -426,6 +429,7 @@ of `third_party/ruby-1.9.2/PATCHES.md`, and the input of each that a target foun
 | `re.c`: `unescape_nonascii` | a backslash before a character cut off by the end of the pattern passed the check of the pattern, and the engine read past it | `regex192` | 25 |
 | `gc.c`: the marking of `NODE_COLON3` | the name in the node of `::Name` was followed as a pointer; the name of a local variable, which `class ::c` leaves there after its syntax error, ended the process at the next collection | `parse192` | 28 |
 | `parse.y`: the rules of `..`, `...` and `=~` | an operand is a null pointer after a syntax error in it: a statement in parentheses that assigns to a constant with an operator and a command, as `(A::B += p 1)..1`, or a word list that is no valid UTF-8, as `%W,` and the byte `0xce` before `=~` | `parse192`, the first in the nightly run (change `make-the-nightly-checks-pass`) | 47, 48 |
+| `marshal.c`: `r_symlink` | a link to a symbol whose encoding is still being read, from inside that encoding, gave a symbol without a name: a null pointer is read | `marshal192`, in the nightly run of 2026-12-10 (change `fix-the-nightly-stress-and-fuzz-findings`) | 50 |
 
 ## CORE-MATH
 

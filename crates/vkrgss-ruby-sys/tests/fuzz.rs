@@ -535,6 +535,21 @@ fn the_inputs_of_fixed_findings_no_longer_fail() {
         ),
         Ok("[1, 2, 0, 2]".to_owned())
     );
+    // The name of `::O` takes the `=` after a cut-off character into it, and the collector
+    // followed such a name as a pointer; under stress it collects while the node is alive.
+    let name = eval(
+        "$KCODE = 'U'
+         GC.stress = true
+         begin
+           eval(\"a = ::O\\xea==\\n1\")
+         rescue NameError, SyntaxError => error
+           error.class
+         ensure
+           GC.stress = false
+         end"
+        .to_owned(),
+    );
+    assert_eq!(name, Ok("NameError".to_owned()));
 }
 
 #[test]

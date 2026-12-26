@@ -1,0 +1,12 @@
+--- a/marshal.c
++++ b/marshal.c
+@@ -1144,7 +1144,8 @@
+     ID id;
+     long num = r_long(arg);
+ 
+-    if (st_lookup(arg->symbols, num, &id)) {
++    /* vkrgss: 0 is the place of a symbol whose encoding is still being read */
++    if (st_lookup(arg->symbols, num, &id) && id) {
+ 	return id;
+     }
+     rb_raise(rb_eArgError, "bad symbol");
