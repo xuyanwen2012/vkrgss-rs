@@ -109,15 +109,17 @@ fn rgss_classes_work_from_a_script_thread() {
 /// Scenario "Collection in a thread": a hundred bitmaps and sprites a thread made and
 /// dropped, collected on that thread, are gone after the next `Graphics.update` of the main
 /// script. Garbage of earlier snippets is collected first, so the counts of after are at
-/// most those of before.
+/// most those of before. The thread keeps the sprites until it has counted them, because
+/// `cargo xtask stress` collects at every allocation and a dropped sprite is gone at once.
 #[test]
 fn collection_on_a_script_thread_frees_bitmaps_and_elements() {
     let counts = eval(
         "GC.start; Graphics.update
          before = [bitmap_count, scene_count(:sprite)]
          during = Thread.new {
-           100.times { s = Sprite.new; s.bitmap = Bitmap.new(4, 4) }
+           kept = (1..100).map { s = Sprite.new; s.bitmap = Bitmap.new(4, 4); s }
            made = [bitmap_count, scene_count(:sprite)]
+           kept = nil
            GC.start
            made
          }.value
