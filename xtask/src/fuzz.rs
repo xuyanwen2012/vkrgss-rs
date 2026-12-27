@@ -430,6 +430,24 @@ mod tests {
         }
     }
 
+    /// The readers are built with `--locked` from a lock file of their own, which a new version
+    /// of the workspace leaves behind; only the nightly run builds them.
+    #[test]
+    fn the_lock_file_of_the_readers_has_the_version_of_the_workspace() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let lock = std::fs::read_to_string(root.join("xtask/fuzz/Cargo.lock")).unwrap();
+        for name in ["vkrgss-image", "vkrgss-vfs"] {
+            let package = format!(
+                "name = \"{name}\"\nversion = \"{}\"\n",
+                env!("CARGO_PKG_VERSION")
+            );
+            assert!(
+                lock.contains(&package),
+                "{name}: run `cargo update --workspace --manifest-path {READERS_MANIFEST}`"
+            );
+        }
+    }
+
     #[test]
     fn the_targets_of_ruby_1_9_2_are_in_its_crate() {
         for target in &TARGETS {
