@@ -334,6 +334,23 @@ fn run_interpreter(options: &Options, package: &'static str, root: &Path) -> Res
 mod tests {
     use super::*;
 
+    /// The fuzz package is a workspace of its own, so a change of the version of this one does
+    /// not reach its lock file, and the targets of the file readers are built with `--locked`.
+    #[test]
+    fn the_lock_file_of_the_fuzz_package_has_the_version_of_the_workspace() {
+        let lock = include_str!("../fuzz/Cargo.lock").replace("\r\n", "\n");
+        for package in ["vkrgss-image", "vkrgss-vfs"] {
+            let entry = format!(
+                "name = \"{package}\"\nversion = \"{}\"\n",
+                env!("CARGO_PKG_VERSION")
+            );
+            assert!(
+                lock.contains(&entry),
+                "run `cargo update --workspace --manifest-path xtask/fuzz/Cargo.toml`"
+            );
+        }
+    }
+
     fn target(name: &str) -> &'static Target {
         TARGETS.iter().find(|target| target.name == name).unwrap()
     }
