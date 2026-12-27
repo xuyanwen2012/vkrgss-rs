@@ -215,6 +215,8 @@ const RUBY192_TESTS: &[&str] = &[
     "--test",
     "interpreter",
     "--test",
+    "interrupt_in_read",
+    "--test",
     "layout",
     "--test",
     "math",
