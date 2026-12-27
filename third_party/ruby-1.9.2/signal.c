@@ -30,8 +30,10 @@ typedef int rb_atomic_t;
 
 # define ATOMIC_TEST(var) ((var) ? ((var) = 0, 1) : 0)
 # define ATOMIC_SET(var, val) ((var) = (val))
-# define ATOMIC_INC(var) (++(var))
-# define ATOMIC_DEC(var) (--(var))
+/* vkxp: atomic, since the handler counts a signal up on one thread while the timer thread
+ * counts one down. */
+# define ATOMIC_INC(var) __atomic_fetch_add(&(var), 1, __ATOMIC_SEQ_CST)
+# define ATOMIC_DEC(var) __atomic_fetch_sub(&(var), 1, __ATOMIC_SEQ_CST)
 #endif
 
 #if defined(__BEOS__) || defined(__HAIKU__)

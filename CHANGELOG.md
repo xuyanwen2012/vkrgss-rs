@@ -4,6 +4,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Ctrl-C in a script over Ruby 1.9.2 that waits in a read such as `gets` always raises
+  `Interrupt`. Before, about one in two hundred was lost, and the script waited on.
+
 ## [0.5.0] - 2026-12-26
 
 A release for safety and for games that failed or hung. A game's scripts can no longer end

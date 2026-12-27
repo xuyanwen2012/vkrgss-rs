@@ -1333,11 +1333,14 @@ rb_threadptr_execute_interrupts_rec(rb_thread_t *th, int sched_depth)
 
     while (th->interrupt_flag) {
 	enum rb_thread_status status = th->status;
-	int timer_interrupt = th->interrupt_flag & 0x01;
-	int finalizer_interrupt = th->interrupt_flag & 0x04;
+	/* vkxp: the flags are taken before exec_signal is read. The timer thread sets
+	 * exec_signal and then the flag; with a plain store the compiler read exec_signal
+	 * first, and a signal that came between the two lost its flag. */
+	int interrupt = __atomic_exchange_n(&th->interrupt_flag, 0, __ATOMIC_SEQ_CST);
+	int timer_interrupt = interrupt & 0x01;
+	int finalizer_interrupt = interrupt & 0x04;
 
 	th->status = THREAD_RUNNABLE;
-	th->interrupt_flag = 0;
 
 	/* signal handling */
 	if (th->exec_signal) {

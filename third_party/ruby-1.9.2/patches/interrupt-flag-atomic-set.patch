@@ -1,0 +1,16 @@
+--- a/vm_core.h
++++ b/vm_core.h
+@@ -666,9 +666,10 @@
+ #error "unsupported thread model"
+ #endif
+ 
+-#define RUBY_VM_SET_INTERRUPT(th) ((th)->interrupt_flag |= 0x02)
+-#define RUBY_VM_SET_TIMER_INTERRUPT(th) ((th)->interrupt_flag |= 0x01)
+-#define RUBY_VM_SET_FINALIZER_INTERRUPT(th) ((th)->interrupt_flag |= 0x04)
++/* vkxp: atomic, since the timer thread sets flags while another thread sets or takes them. */
++#define RUBY_VM_SET_INTERRUPT(th) __atomic_fetch_or(&(th)->interrupt_flag, 0x02, __ATOMIC_SEQ_CST)
++#define RUBY_VM_SET_TIMER_INTERRUPT(th) __atomic_fetch_or(&(th)->interrupt_flag, 0x01, __ATOMIC_SEQ_CST)
++#define RUBY_VM_SET_FINALIZER_INTERRUPT(th) __atomic_fetch_or(&(th)->interrupt_flag, 0x04, __ATOMIC_SEQ_CST)
+ #define RUBY_VM_INTERRUPTED(th) ((th)->interrupt_flag & 0x02)
+ 
+ void rb_threadptr_signal_raise(rb_thread_t *th, int sig);

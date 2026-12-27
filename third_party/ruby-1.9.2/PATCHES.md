@@ -71,7 +71,7 @@ the interpreter behave as vkrgss embeds it. None changes what a script computes.
 
 - File: `thread.c`
 - Patch: `patches/lazy-timer-thread-create.patch`
-- Patched SHA-256: `1606cf65a1ddd5e8560da9774299da93c5a4a1d50bb311cdf92823d92af960bf`
+- Patched SHA-256: `a5037a126c1d065488fcc09be6b804cadc9ba973e7b44ac496c184817588d70c`
 - Reason: the other half of patch 4: `thread_create_core` calls
   `rb_thread_create_timer_thread` before it starts the native thread of a new Ruby thread, so
   that the timer thread exists from the first `Thread.new` on. The call does nothing when
@@ -229,7 +229,7 @@ the interpreter behave as vkrgss embeds it. None changes what a script computes.
 
 - File: `thread.c`
 - Patch: `patches/gvl-handover.patch`
-- Patched SHA-256: `1606cf65a1ddd5e8560da9774299da93c5a4a1d50bb311cdf92823d92af960bf`
+- Patched SHA-256: `a5037a126c1d065488fcc09be6b804cadc9ba973e7b44ac496c184817588d70c`
 - Reason: applies after patch 5. The global VM lock of the release is a plain mutex, which
   is not fair: a thread that gave it up at the end of its time slice (`rb_thread_schedule`)
   took it again before the thread that waited for it had woken, so a main thread that never
@@ -681,3 +681,39 @@ the interpreter behave as vkrgss embeds it. None changes what a script computes.
   It now raises the `ArgumentError` "bad symbol", as for a link to no entry. No dump that
   `Marshal.dump` writes has such a link. Ruby 1.8.7 enters a symbol only once it is read.
   Input: `crates/vkrgss-ruby192-sys/fuzz/fixed/marshal/symbol-link-to-itself.bin`.
+
+## 51. interrupt-flag-atomic
+
+- File: `thread.c`
+- Patch: `patches/interrupt-flag-atomic.patch`
+- Patched SHA-256: `a5037a126c1d065488fcc09be6b804cadc9ba973e7b44ac496c184817588d70c`
+- Reason: applies after patch 17, with patches 52 and 53 (change
+  `keep-every-interrupt-of-a-script`). To hand a signal to the main thread, the timer thread
+  sets `exec_signal` and then the flag 2 of `interrupt_flag`, while the main thread, once it
+  has seen the signal leave the buffer, clears `interrupt_flag` and then reads `exec_signal`
+  (`rb_threadptr_execute_interrupts_rec`). The clearing was a plain store, and GCC 13 reads
+  `exec_signal` before it: a signal handed over between the two lost its flag. The main
+  thread then went back into its read, and nothing woke it again; a script that waits in
+  `gets` ignored Ctrl-C, in 11 of 2,109 runs on x86-64. The flags are now taken with an
+  atomic exchange before `exec_signal` is read. Test:
+  `crates/vkrgss-ruby192-sys/tests/interrupt_in_read.rs`.
+
+## 52. interrupt-flag-atomic-set
+
+- File: `vm_core.h`
+- Patch: `patches/interrupt-flag-atomic-set.patch`
+- Patched SHA-256: `5c46efb381109fa0e5715a83b06c87bae5038d47bd8abf6c23c13276b62f1ff3`
+- Reason: goes with patch 51. The flags are set with an atomic or, which orders the write of
+  `exec_signal` before that of the flag on aarch64 too. The timer thread also marks the end
+  of a time slice without the lock that the other setters hold, so a plain `|=` could undo
+  the flag of a `Thread#raise`.
+
+## 53. signal-count-atomic
+
+- File: `signal.c`
+- Patch: `patches/signal-count-atomic.patch`
+- Patched SHA-256: `a8c05340f3eb1fa7450717df2ef4dc18192e77a54f28e54cb90c150da62e5d9d`
+- Reason: goes with patch 51; found by reading. `ATOMIC_INC` and `ATOMIC_DEC` were `++` and
+  `--` outside Windows. The handler counts a signal up on the thread that got it while the
+  timer thread counts one down, and a count that stays above zero would keep the main thread
+  in its wait for the buffer to empty.
