@@ -7,7 +7,9 @@ the GitHub release.
 ## Steps
 
 1. Set the version in `Cargo.toml` (`[workspace.package]`, which every crate inherits) and
-   run `cargo check --workspace`, which writes it to `Cargo.lock`.
+   run `cargo check --workspace`, which writes it to `Cargo.lock`. Then run
+   `cargo update --workspace --manifest-path xtask/fuzz/Cargo.toml`, which writes it to the
+   lock file of the fuzz targets; the nightly fuzz jobs fail while that one is out of date.
 2. Give the version a dated section in [`CHANGELOG.md`](../CHANGELOG.md), headed
    `## [<version>] - <date>`. The workflow uses that section as the notes of the release
    and fails when there is none.
