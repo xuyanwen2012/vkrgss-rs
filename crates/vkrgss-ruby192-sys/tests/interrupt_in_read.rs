@@ -52,19 +52,23 @@ fn every_sigint_interrupts_a_read() {
     let script = format!(
         "input = IO.for_fd({}); ready = IO.for_fd({}); caught = 0\n\
          {ROUNDS}.times do\n  begin\n    ready.syswrite('r'); input.gets\n  \
-         rescue Interrupt\n    caught += 1\n  end\nend\nready.close; caught",
+         rescue Interrupt\n    caught += 1\n  end\nend\nready.syswrite('r'); ready.close; caught",
         // The `IO` objects of the script close both.
         input.into_raw_fd(),
         ready_writer.into_raw_fd(),
     );
 
     let interrupter = thread::spawn(move || {
-        for round in 0..ROUNDS {
+        // The script is ready before each read and once more after the last.
+        for round in 0..=ROUNDS {
             if ready.recv_timeout(TIMEOUT).is_err() {
                 // The script waits still: lines let it end, and with it the test.
                 let lines = "\n".repeat(ROUNDS);
                 input_writer.write_all(lines.as_bytes()).unwrap();
                 return Err(format!("SIGINT {round} of {ROUNDS} was lost"));
+            }
+            if round == ROUNDS {
+                break;
             }
             thread::sleep(SETTLE);
             // SAFETY: the interpreter thread lives until `interpreter` is dropped, after
