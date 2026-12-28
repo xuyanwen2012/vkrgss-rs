@@ -6,8 +6,7 @@ Material (read only): `../../vkxp/target/p3-android/` — `REPORT.md`, `measurem
 (the scratch changes: headers, build scripts, crypt stub, ITIMER_VIRTUAL, io.c), `env34.sh`
 (the cross environment: NDK r30 at `/home/doremy/android-ndk-r30`, linker
 `aarch64-linux-android34-clang`), `push/` (the scripts that ran tests on the phones) and
-`logs/`. Phones on USB of this machine, free to use: Pixel 7a `3A021JEHN02756`, Galaxy S24+
-`R5CY21Y3VEV`; use only `adb -s <serial> shell` and `adb push` into
+`logs/`. Phones on USB of this machine, free to use: Pixel 7a, Galaxy S24+; use only `adb -s <serial> shell` and `adb push` into
 `/data/local/tmp/vkrgss-test/`, and remove that directory after a run.
 
 ## Decisions
@@ -82,7 +81,7 @@ the guest from an app.
   `test_segv_test`, because bionic's linker installs debuggerd's handler for SIGSEGV and
   `install_sighandler` of `signal.c` keeps a handler it finds.
 - **Device runs, 2026-10-17.** `cargo xtask android-test` for both crates on the Pixel 7a
-  (`3A021JEHN02756`, SDK 37) and the Galaxy S24+ (`R5CY21Y3VEV`, SDK 36): all 29 test
+  (SDK 37) and the Galaxy S24+ (SDK 36): all 29 test
   binaries of `vkrgss-ruby-sys` and all 38 of `vkrgss-ruby192-sys` pass on each phone,
   `upstream_stress` included; `/data/local/tmp/vkrgss-test` is gone afterwards.
 

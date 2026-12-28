@@ -597,10 +597,10 @@ mod tests {
             }
         );
         assert_eq!(
-            parse(&["vkrgss-ruby192-sys", "--device", "R5CY21Y3VEV"]).unwrap(),
+            parse(&["vkrgss-ruby192-sys", "--device", "SERIAL0001"]).unwrap(),
             Options {
                 krate: &CRATES[1],
-                device: Some("R5CY21Y3VEV".to_owned())
+                device: Some("SERIAL0001".to_owned())
             }
         );
     }

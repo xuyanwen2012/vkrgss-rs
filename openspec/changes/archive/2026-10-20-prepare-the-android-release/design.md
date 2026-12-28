@@ -6,8 +6,7 @@
 - The Khronos validation layer for Android, release vulkan-sdk-1.4.363.0, is extracted at
   `../../vkxp/target/android-vvl/extracted/android-binaries-1.4.363.0/arm64-v8a/libVkLayer_khronos_validation.so`
   (read only; downloaded by the owner's session; Apache-2.0). It is never committed.
-- Phones on USB, free to use for the test APK: Pixel 7a `3A021JEHN02756`, Galaxy S24+
-  `R5CY21Y3VEV`. `cargo xtask xarch android` runs the comparison games (game list in
+- Phones on USB, free to use for the test APK: Pixel 7a, Galaxy S24+. `cargo xtask xarch android` runs the comparison games (game list in
   `../../vkxp/local/xarch.toml`, read only).
 - The release keystore does not exist yet and must not be made by the flow; tests of the
   release path use a throwaway keystore under `target/`.

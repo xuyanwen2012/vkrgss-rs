@@ -21,10 +21,10 @@
   the label unless one sets its own; check what the library activity shows in the recents list.
 - **Licence.** The artwork is the owner's, made for this project; `THIRD-PARTY.md` needs no
   entry. Say in `CHANGELOG.md`.
-- **Check on a phone.** Install the debug APK on the Pixel 7a (serial 3A021JEHN02756; free to
+- **Check on a phone.** Install the debug APK on the Pixel 7a (free to
   use; the release-signed app from v0.4.0 may be installed there: a debug build cannot update
   it — uninstall only a debug build you installed yourself, never the release one, and if the
-  release one is installed use the Galaxy S24+ R5CY21Y3VEV or report) and take a screenshot of
+  release one is installed use the Galaxy S24+ or report) and take a screenshot of
   the launcher/app drawer showing the icon and label (`adb shell screencap`), saved under
   `local/`.
 
