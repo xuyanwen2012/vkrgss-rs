@@ -11,10 +11,10 @@
 
 ## 3. Workflow and documents
 
-- [ ] 3.1 Remove the unused package source in the jobs of `nightly.yml`. Verify: the log of a run started by hand names no `packages.microsoft.com`.
+- [x] 3.1 Remove the unused package source in the jobs of `nightly.yml`. Verify: the logs of the nightly run of 2026-12-28 name `packages.microsoft.com` in no step.
 - [x] 3.2 `docs/vendored-security.md`, `CHANGELOG.md`. Verify: the tests of `xtask` that check the documents pass.
 
 ## 4. Integration check
 
 - [x] 4.1 Run the full gate. Verify: `VK_LOADER_DRIVERS_SELECT='*lvp*' cargo xtask gate` exits 0 and `openspec validate fix-the-nightly-stress-and-fuzz-findings --strict` passes.
-- [ ] 4.2 Start `nightly.yml` by hand on the branch. Verify: every job succeeds.
+- [x] 4.2 Wait for a nightly run of `main` with the change. Verify: every job succeeds, as in that of 2026-12-28.
