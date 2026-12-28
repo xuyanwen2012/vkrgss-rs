@@ -1,7 +1,8 @@
 # Third-party source
 
-The MIT licence of this repository does not cover the directories below. Each stays under
-its own terms.
+The MIT licence of this repository, in [`LICENSE`](LICENSE), does not cover the directories
+of `third_party/` below. Each stays under its own terms, and has its own licence files and a
+`README.vkrgss.md` that says where it comes from.
 
 ## Ruby 1.8.7-p374
 
