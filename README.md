@@ -168,7 +168,7 @@ macOS the guest is not confined yet.
 ### Interpreters from 2010 and 2013, rebuilt for 2026
 
 Ruby 1.8.7-p374, Ruby 1.9.2-p0 and Oniguruma 5.9.6 are vendored, hash-checked, built by
-`build.rs` with today's GCC and clang, hardened, and carry 105 recorded patches: faults that
+`build.rs` with today's GCC and clang, hardened, and carry 111 recorded patches: faults that
 modern optimisers expose (a computed `goto` on an integer, a fiber stack copy the compiler
 broke), backported CVE fixes, defects found by fuzzing, and the behaviour of Ruby 1.8.1,
 which the originals of XP and VX report. libFuzzer targets for `Marshal.load`, the parser

@@ -5,8 +5,8 @@
 - Tools on this machine: NDK r30 at `/home/doremy/android-ndk-r30`; SDK at
   `/home/doremy/Android/Sdk` (build-tools 33-36, platforms android-34 and android-37.0,
   cmdline-tools, platform-tools); JDK 25. No emulator. Phones on USB, free to use (install
-  and uninstall the test APK freely, nothing else): Pixel 7a `3A021JEHN02756` (Mali-G710,
-  Vulkan 1.4, has `VK_EXT_present_timing`), Galaxy S24+ `R5CY21Y3VEV` (Xclipse 940, Vulkan
+  and uninstall the test APK freely, nothing else): Pixel 7a (Mali-G710,
+  Vulkan 1.4, has `VK_EXT_present_timing`), Galaxy S24+ (Xclipse 940, Vulkan
   1.3, no present timing).
 - The adb test runner of `build-the-interpreters-for-android` (`cargo xtask android-test`)
   shows how to cross-build and push; `docs/building.md` has the Android section.

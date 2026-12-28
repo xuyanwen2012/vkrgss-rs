@@ -6,8 +6,7 @@
   the program; the relay, the record of a guest process and the socket are there too.
 - `cargo xtask apk` and `cargo xtask android-run` exist (change `run-a-game-on-android`);
   both guest programs link for Android (change `build-the-interpreters-for-android`).
-- Phones on USB, free to use for the test APK: Pixel 7a `3A021JEHN02756`, Galaxy S24+
-  `R5CY21Y3VEV`. Material of the measurement: `../../vkxp/target/p3-android/` (read only).
+- Phones on USB, free to use for the test APK: Pixel 7a, Galaxy S24+. Material of the measurement: `../../vkxp/target/p3-android/` (read only).
 
 ## Decisions
 
