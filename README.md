@@ -210,8 +210,9 @@ Ruby 1.9.2 runs VX Ace in `vkrgss-guest-rgss3`; `vkrgss` starts them from beside
 
 ## Licence and legal
 
-MIT; see [LICENSE](LICENSE). The bundled third-party source keeps its own terms, which
-[THIRD-PARTY.md](THIRD-PARTY.md) lists.
+vkrgss's own code is under the MIT licence; see [LICENSE](LICENSE). That licence does not cover
+the bundled third-party source, such as Ruby and Oniguruma in `third_party/`, which keeps its
+own terms; [THIRD-PARTY.md](THIRD-PARTY.md) lists them.
 
 vkrgss is an independent project. It is not affiliated with, endorsed by or sponsored by
 Enterbrain, KADOKAWA or Gotcha Gotcha Games. RPG Maker is a trademark of its owner; Rust and
