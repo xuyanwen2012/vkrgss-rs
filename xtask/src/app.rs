@@ -31,7 +31,7 @@ use std::process::Command;
 use anyhow::{Context, Result, bail};
 
 use crate::apk::PACKAGE;
-use crate::dist::{BUILD, EXECUTABLES, FILES};
+use crate::dist::{BUILD, EXECUTABLES, documents};
 use crate::macho::{self, Version};
 use crate::macos_loader;
 
@@ -106,14 +106,6 @@ pub(crate) fn run(cargo: &str, root: &Path) -> Result<()> {
     )?;
     eprintln!("app: wrote {} and {}", app.display(), zip.display());
     Ok(())
-}
-
-/// The documents and licence texts of the package of `dist`: where each is below the
-/// workspace root and where it goes below `Contents/Resources/`.
-fn documents() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
-    FILES
-        .iter()
-        .filter(|(source, _)| !EXECUTABLES.contains(source))
 }
 
 /// The files the bundle takes from Homebrew, below its prefix.

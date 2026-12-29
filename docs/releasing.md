@@ -40,6 +40,8 @@ and `ubuntu-24.04-arm`) and creates the GitHub release with two files for each `
 | `vkrgss-<version>-<target>.tar.gz` | one directory of the same name with the executable `vkrgss` and beside it the guest executables `vkrgss-guest-rgss12`, which runs the games of RPG Maker XP and VX in a guest process, and `vkrgss-guest-rgss3`, which runs the games of RPG Maker VX Ace, `README.md`, `CHANGELOG.md`, `LICENSE`, `THIRD-PARTY.md` and, under `licenses/`, the licence texts of the bundled Ruby 1.8.7, Ruby 1.9.2 and Oniguruma |
 | `vkrgss-<version>-<target>.tar.gz.sha256` | the SHA-256 checksum of the archive, in the format of `sha256sum` |
 
+The APK carries the same documents and licence texts below `assets/`.
+
 Started by hand (`workflow_dispatch`), the workflow only builds the files and keeps them as
 artifacts of the run; nothing is published. That is the way to try the package
 before a tag.
