@@ -10,7 +10,8 @@
 //! give against that library) and turned into `classes.dex` by `d8` of the build tools;
 //! aapt2 compiles the resources of [`RESOURCES`] (the launcher icon, adaptive with a
 //! monochrome layer for Android 8 and later, legacy and round per density) and links them
-//! and the manifest against `android.jar`, `classes.dex` goes to the top of the APK
+//! and the manifest against `android.jar` and adds the documents and licence texts of the
+//! package of `dist` below `assets/` ([`copy_documents`]), `classes.dex` goes to the top of the APK
 //! and the library and the two guest executables (`vkrgss-guest-rgss12`,
 //! `vkrgss-guest-rgss3`) go into `lib/arm64-v8a/` without their debug information (`zip`),
 //! the executables under the names of libraries that the guest is started by on Android
@@ -48,6 +49,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result, bail};
 
 use crate::android::{API_LEVEL, TARGET, adb, ndk_tools, run_host};
+use crate::dist::documents;
 
 /// The package of the app.
 pub(crate) const PACKAGE: &str = "io.github.xuyanwen2012.vkrgss";
@@ -381,6 +383,9 @@ pub(crate) fn build(cargo: &str, root: &Path, flavor: Flavor) -> Result<PathBuf>
             .arg(&resources),
     )?;
 
+    let assets = work.join("assets");
+    copy_documents(root, &assets)?;
+
     let unaligned = work.join("unaligned.apk");
     run_host(
         Command::new(tools.join("aapt2"))
@@ -391,6 +396,8 @@ pub(crate) fn build(cargo: &str, root: &Path, flavor: Flavor) -> Result<PathBuf>
             .arg(work.join("AndroidManifest.xml"))
             .arg("-I")
             .arg(&platform)
+            .arg("-A")
+            .arg(&assets)
             .args(["--min-sdk-version", &API_LEVEL.to_string()])
             .args(["--target-sdk-version", &TARGET_SDK.to_string()])
             .args((flavor != Flavor::Release).then_some("--debug-mode"))
@@ -450,6 +457,21 @@ pub(crate) fn build(cargo: &str, root: &Path, flavor: Flavor) -> Result<PathBuf>
         eprintln!("apk: {}", apk.display());
     }
     Ok(apk)
+}
+
+/// Copies the documents and licence texts of the package of `dist` from `root` into the
+/// directory `assets` of the APK, whose native library and guest executables hold the same
+/// third-party source.
+fn copy_documents(root: &Path, assets: &Path) -> Result<()> {
+    for (source, destination) in documents() {
+        let to = assets.join(destination);
+        let copy = || -> std::io::Result<()> {
+            fs::create_dir_all(to.parent().expect("a file below the assets"))?;
+            fs::copy(root.join(source), &to).map(drop)
+        };
+        copy().with_context(|| format!("apk: could not copy {source} to {}", to.display()))?;
+    }
+    Ok(())
 }
 
 /// Compiles the Java class of the activities into `work/classes.dex`.
@@ -977,6 +999,45 @@ mod tests {
         );
         assert!(message.contains("/nonexistent/layer.so"), "{message}");
         assert!(LAYER_FILE.starts_with("lib") && LAYER_FILE.ends_with(".so"));
+    }
+
+    /// Scenario "Licence texts in the APK", for the files `aapt2` packs; a built APK is
+    /// listed by hand (`docs/building.md`).
+    #[test]
+    fn the_assets_hold_the_licence_texts_of_the_bundled_source() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let dir = tempfile::tempdir().unwrap();
+        let assets = dir.path().join("assets");
+        copy_documents(&root, &assets).unwrap();
+        for (source, name) in [
+            ("LICENSE", "LICENSE"),
+            ("THIRD-PARTY.md", "THIRD-PARTY.md"),
+            (
+                "third_party/ruby-1.8.7/COPYING",
+                "licenses/ruby-1.8.7/COPYING",
+            ),
+            (
+                "third_party/ruby-1.9.2/COPYING",
+                "licenses/ruby-1.9.2/COPYING",
+            ),
+            (
+                "third_party/oniguruma-5.9.6/COPYING",
+                "licenses/oniguruma-5.9.6/COPYING",
+            ),
+            (
+                "third_party/core-math/LICENSE",
+                "licenses/core-math/LICENSE",
+            ),
+        ] {
+            assert_eq!(
+                fs::read(assets.join(name)).unwrap(),
+                fs::read(root.join(source)).unwrap(),
+                "{name}"
+            );
+        }
+
+        let error = copy_documents(dir.path(), &assets).unwrap_err();
+        assert!(error.to_string().contains("README.md"), "{error}");
     }
 
     #[test]

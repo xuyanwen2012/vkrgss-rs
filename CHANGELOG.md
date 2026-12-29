@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Ctrl-C in a script over Ruby 1.9.2 that waits in a read such as `gets` always raises
   `Interrupt`. Before, about one in two hundred was lost, and the script waited on.
+- The Android APK carries `THIRD-PARTY.md` and the licence texts of the bundled Ruby,
+  Oniguruma and CORE-MATH, below `assets/`. Before, only the other packages did.
 
 ## [0.5.0] - 2026-12-26
 

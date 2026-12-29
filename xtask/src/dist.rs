@@ -57,7 +57,7 @@ pub(crate) const EXECUTABLES: [&str; 3] = [EXECUTABLE, RGSS12_GUEST_EXECUTABLE, 
 /// The files of the package: where each is below the workspace root and where it goes below
 /// the directory of the archive. The licence texts are the ones the bundled sources ask to
 /// accompany a binary.
-pub(crate) const FILES: [(&str, &str); 16] = [
+const FILES: [(&str, &str); 16] = [
     (EXECUTABLE, "vkrgss"),
     (RGSS12_GUEST_EXECUTABLE, "vkrgss-guest-rgss12"),
     (GUEST_EXECUTABLE, "vkrgss-guest-rgss3"),
@@ -88,6 +88,14 @@ pub(crate) const FILES: [(&str, &str); 16] = [
     ),
 ];
 
+/// The documents and licence texts of the package, which the macOS app and the APK carry too:
+/// where each is below the workspace root and where it goes below their directory in it.
+pub(crate) fn documents() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
+    FILES
+        .iter()
+        .filter(|(source, _)| !EXECUTABLES.contains(source))
+}
+
 /// The target of the package for Linux on the architecture `arch`, or an error that names
 /// an architecture without a package.
 fn target(arch: &str) -> Result<String> {
@@ -117,10 +125,7 @@ pub(crate) fn run(cargo: &str, root: &Path) -> Result<()> {
     }
     let target = target(std::env::consts::ARCH)?;
     // The build takes minutes; a document that is missing is reported before it.
-    for (source, _) in FILES
-        .iter()
-        .filter(|(source, _)| !EXECUTABLES.contains(source))
-    {
+    for (source, _) in documents() {
         require(root, source)?;
     }
     let mut cc = Command::new("cc");

@@ -2,7 +2,8 @@
 
 The MIT licence of this repository, in [`LICENSE`](LICENSE), does not cover the directories
 of `third_party/` below. Each stays under its own terms, and has its own licence files and a
-`README.vkrgss.md` that says where it comes from.
+`README.vkrgss.md` that says where it comes from. The release package, the macOS app and the
+Android APK carry this file and the licence texts; in the APK they are below `assets/`.
 
 ## Ruby 1.8.7-p374
 
